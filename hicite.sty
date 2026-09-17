@@ -2432,6 +2432,20 @@
         }%
     }%
 }
+\def\HiNewDivision#1#2#3#4{%
+    \@namedef{hi@div@#1}{\@firstoftwo{#2}{#4}}%
+    \@namedef{hi@div@#3}{\@secondoftwo{#2}{#4}}%
+    \csletcs{hi@div@\chop@space{#4}}{hi@div@#3}%
+    \csletcs{hi@div@\chop@space{#2}}{hi@div@#1}%
+}
+\let\hi@abbrev\HiNewDivision
+\input hi-divisions
+\def\reserved@a#1#2{%
+    \@namedef{hi@div@#1}{\@firstoftwo{#2 }{#2#2 }}%
+    \@namedef{hi@div@#1#1}{\@secondoftwo{#2 }{#2#2 }}%
+}
+\reserved@a S\textsection
+\reserved@a P\textparagraph
 \def\hi@fpg@division#1#2#3{%
     \find@in{ }{#1}{%
         \hi@fpg@division@numbered{#2}{#3}%
@@ -2585,19 +2599,6 @@
 \def\hi@psize@close#1{\ifx#1n)\fi\ifx#1s\else\hi@psize@penalty\fi}
 \def\hi@psize@noopen#1{\ifx#1n\else\ifx#1s\else\hi@psize@penalty\fi(\fi}
 \def\hi@psize@ltr#1{\ifx#1l\hi@fn@ell{l}\else#1\fi}
-\def\hi@abbrev#1#2#3#4{%
-    \@namedef{hi@div@#1}{\@firstoftwo{#2}{#4}}%
-    \@namedef{hi@div@#3}{\@secondoftwo{#2}{#4}}%
-    \csletcs{hi@div@\chop@space{#4}}{hi@div@#3}%
-    \csletcs{hi@div@\chop@space{#2}}{hi@div@#1}%
-}
-\input hi-divisions
-\def\reserved@a#1#2{%
-    \@namedef{hi@div@#1}{\@firstoftwo{#2 }{#2#2 }}%
-    \@namedef{hi@div@#1#1}{\@secondoftwo{#2 }{#2#2 }}%
-}
-\reserved@a S\textsection
-\reserved@a P\textparagraph
 \def\hi@pages@join#1#2{%
     \find@start{/}{#2}{%
         \find@in{/}{#1}%

@@ -2250,6 +2250,44 @@ named division \\
 \end{demo}
 
 
+\subsection{Named Divisions}
+
+As noted above, some of the items in a pin cite list may be named divisions
+optionally followed by one or more division numbers. Division names are often
+abbreviated when formatted, but may be entered in either abbreviated or
+unabbreviated form. Additionally, some division names have different plural and
+singular forms, and some remove spaces between the division name and a following
+number.
+
+The following are all proper specifications of named divisions in pin cites,
+illustrating the automatic formatting that \hia* applies when named subdivisions
+are used:
+\begin{demo}
+\begin{tabular}{lll}
+\textbf{Input} & \textbf{Output} & \textbf{Explanation} \\
+\hline
+|comment| & cmt. & Division with no number \\
+|comments| & cmts. & Plurality is maintained if no number is given \\
+|comment 5| & cmt.~5 & Divisions are abbreviated \\
+|comment 5-6| & cmts.~5--6 & Singular/plural form is corrected \\
+|page 15-16| & pp.15--16 & Some subdivisions remove spaces \\
+|cmt. 5| & cmt.~5 & Division abbreviations may be used \\
+|pp. 15-16| & pp.15--16 & But space must be included \\
+\end{tabular}
+\end{demo}
+
+The named divisions |S|, |SS|, |P|, and |PP| are special, as they insert section
+or paragraph symbols. Again, \hia* takes care of whether to double the symbol
+based on whether the subsequent number is plural.
+
+\MacroSpec\HiNewDivision
+\marg{singular}\marg{singular-abbrev}\marg{plural}\marg{plural-abbrev} \\
+Creates a new named division with the given singular and plural forms. The
+\meta{singular-abbrev} and \meta{plural-abbrev} arguments should contain a
+trailing space if one is to be inserted between the abbreviation and any
+subsequent number (the space will be removed if no number is given).
+
+
 \subsection{Subdivisions}
 
 Named divisions of text are sometimes organized into top-level divisions and
@@ -2263,8 +2301,12 @@ somewhat cumbersome.
 For input to this package, subdivisions are separated from top-level divisions
 with a slash. Bare subdivisions (without a top-level subdivision) may be used as
 pin cite items to cite multiple non-contiguous subdivisions, and ranges may
-include bare subdivisions. Single characters in a subdivision will be
-automatically parenthesized. The following are examples:
+include bare subdivisions.
+
+Single characters in a subdivision will be
+automatically parenthesized. Larger expressions that are enclosed in parentheses
+or square brackets will be retained, and text in curly braces will be included
+as-is. The following are examples:
 \begin{demo}
 \begin{tabular}{ll}
 \textbf{Input} & \textbf{Output} \\
@@ -2275,6 +2317,7 @@ automatically parenthesized. The following are examples:
 |S 5/a, /c| & \textsection~5(a), (c) \\
 |S 5/a1A| & \textsection~5(a)(1)(A) \\
 |S 5/a1A(iii)| & \textsection~5(a)(1)(A)(iii) \\
+|S 5/a1A[iii]| & \textsection~5(a)(1)(A)[iii] \\
 |S 5/a1A{note}| & \textsection~5(a)(1)(A)note \\
 \end{tabular}
 \end{demo}

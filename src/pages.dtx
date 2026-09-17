@@ -424,41 +424,6 @@ named division \\
 %    \end{macrocode}
 %
 %
-%</package>
-%<*doc>
-
-\subsection{Subdivisions}
-
-Named divisions of text are sometimes organized into top-level divisions and
-subdivisions. For example, ``\textsection~5(a)'' refers to subsection (a) of the
-fifth section of a reference. Distinguishing between top-level divisions and
-subdivisions is necessary because it affects pluralization of the division name
-(``\textsection\textsection~5--6,'' but ``\textsection~5(a)--(b)'').
-Additionally, writing all the parentheses in conventional subdivision numbers is
-somewhat cumbersome.
-
-For input to this package, subdivisions are separated from top-level divisions
-with a slash. Bare subdivisions (without a top-level subdivision) may be used as
-pin cite items to cite multiple non-contiguous subdivisions, and ranges may
-include bare subdivisions. Single characters in a subdivision will be
-automatically parenthesized. The following are examples:
-\begin{demo}
-\begin{tabular}{ll}
-\textbf{Input} & \textbf{Output} \\
-\hline
-|S 5/a| & \textsection~5(a) \\
-|S 5/a-6/b| & \textsection\textsection~5(a)--6(b) \\
-|S 5/a-/b| & \textsection~5(a)--(b) \\
-|S 5/a, /c| & \textsection~5(a), (c) \\
-|S 5/a1A| & \textsection~5(a)(1)(A) \\
-|S 5/a1A(iii)| & \textsection~5(a)(1)(A)(iii) \\
-|S 5/a1A{note}| & \textsection~5(a)(1)(A)note \\
-\end{tabular}
-\end{demo}
-
-
-%</doc>
-%<*package>
 %
 % \subsection{Formatting}
 %
@@ -626,7 +591,84 @@ automatically parenthesized. The following are examples:
 }
 %    \end{macrocode}
 %
-% \subsection{Divisions}
+%</package>
+%<*doc>
+
+\subsection{Named Divisions}
+
+As noted above, some of the items in a pin cite list may be named divisions
+optionally followed by one or more division numbers. Division names are often
+abbreviated when formatted, but may be entered in either abbreviated or
+unabbreviated form. Additionally, some division names have different plural and
+singular forms, and some remove spaces between the division name and a following
+number.
+
+The following are all proper specifications of named divisions in pin cites,
+illustrating the automatic formatting that \hia* applies when named subdivisions
+are used:
+\begin{demo}
+\begin{tabular}{lll}
+\textbf{Input} & \textbf{Output} & \textbf{Explanation} \\
+\hline
+|comment| & cmt. & Division with no number \\
+|comments| & cmts. & Plurality is maintained if no number is given \\
+|comment 5| & cmt.~5 & Divisions are abbreviated \\
+|comment 5-6| & cmts.~5--6 & Singular/plural form is corrected \\
+|page 15-16| & pp.15--16 & Some subdivisions remove spaces \\
+|cmt. 5| & cmt.~5 & Division abbreviations may be used \\
+|pp. 15-16| & pp.15--16 & But space must be included \\
+\end{tabular}
+\end{demo}
+
+The named divisions |S|, |SS|, |P|, and |PP| are special, as they insert section
+or paragraph symbols. Again, \hia* takes care of whether to double the symbol
+based on whether the subsequent number is plural.
+
+\MacroSpec\HiNewDivision
+\marg{singular}\marg{singular-abbrev}\marg{plural}\marg{plural-abbrev} \\
+Creates a new named division with the given singular and plural forms. The
+\meta{singular-abbrev} and \meta{plural-abbrev} arguments should contain a
+trailing space if one is to be inserted between the abbreviation and any
+subsequent number (the space will be removed if no number is given).
+
+%</doc>
+%<*package>
+%
+% To implement division abbreviations,
+% a macro is defined for all forms of each abbreviation. Each macro has three
+% parts: a selector, the singular form, and the plural form. If the macro is
+% simply executed, the selector will choose the singular or plural form based on
+% the macro that was called. However, the specific forms may be acquired using
+% |\hi@fpg@singular| or |\hi@fpg@plural|.
+%
+%    \begin{macrocode}
+\def\HiNewDivision#1#2#3#4{%
+    \@namedef{hi@div@#1}{\@firstoftwo{#2}{#4}}%
+    \@namedef{hi@div@#3}{\@secondoftwo{#2}{#4}}%
+    \csletcs{hi@div@\chop@space{#4}}{hi@div@#3}%
+    \csletcs{hi@div@\chop@space{#2}}{hi@div@#1}%
+}
+%    \end{macrocode}
+%
+% Input the table of division abbreviations.
+%
+%    \begin{macrocode}
+\let\hi@abbrev\HiNewDivision
+\input hi-divisions
+%    \end{macrocode}
+%
+% Special definitions for named divisions S and P.
+%
+%    \begin{macrocode}
+\def\reserved@a#1#2{%
+    \@namedef{hi@div@#1}{\@firstoftwo{#2 }{#2#2 }}%
+    \@namedef{hi@div@#1#1}{\@secondoftwo{#2 }{#2#2 }}%
+}
+\reserved@a S\textsection
+\reserved@a P\textparagraph
+%    \end{macrocode}
+%
+% \subsubsection{Implementation of Divisions}
 %
 % Draws a numbered division with names. If no division number is given, just
 % emits the division name as abbreviated, and assumes that any subsequent bare
@@ -786,8 +828,48 @@ automatically parenthesized. The following are examples:
 %    \end{macrocode}
 %
 %
-% \subsubsection{Subdivisions}
+%</package>
+%<*doc>
+
+\subsection{Subdivisions}
+
+Named divisions of text are sometimes organized into top-level divisions and
+subdivisions. For example, ``\textsection~5(a)'' refers to subsection (a) of the
+fifth section of a reference. Distinguishing between top-level divisions and
+subdivisions is necessary because it affects pluralization of the division name
+(``\textsection\textsection~5--6,'' but ``\textsection~5(a)--(b)'').
+Additionally, writing all the parentheses in conventional subdivision numbers is
+somewhat cumbersome.
+
+For input to this package, subdivisions are separated from top-level divisions
+with a slash. Bare subdivisions (without a top-level subdivision) may be used as
+pin cite items to cite multiple non-contiguous subdivisions, and ranges may
+include bare subdivisions.
+
+Single characters in a subdivision will be
+automatically parenthesized. Larger expressions that are enclosed in parentheses
+or square brackets will be retained, and text in curly braces will be included
+as-is. The following are examples:
+\begin{demo}
+\begin{tabular}{ll}
+\textbf{Input} & \textbf{Output} \\
+\hline
+|S 5/a| & \textsection~5(a) \\
+|S 5/a-6/b| & \textsection\textsection~5(a)--6(b) \\
+|S 5/a-/b| & \textsection~5(a)--(b) \\
+|S 5/a, /c| & \textsection~5(a), (c) \\
+|S 5/a1A| & \textsection~5(a)(1)(A) \\
+|S 5/a1A(iii)| & \textsection~5(a)(1)(A)(iii) \\
+|S 5/a1A[iii]| & \textsection~5(a)(1)(A)[iii] \\
+|S 5/a1A{note}| & \textsection~5(a)(1)(A)note \\
+\end{tabular}
+\end{demo}
+
+
+%</doc>
+%<*package>
 %
+% \MacroSpec\hi@fpg@subdivision\marg{subdiv-text}\marg{state}\marg{callback}
 % Formats for a bare subdivision. It is assumed that the full division name was
 % previously cited. The problem is that citation of a subdivision alone does not
 % indicate to us whether the plural or singular form of the full division name
@@ -795,16 +877,15 @@ automatically parenthesized. The following are examples:
 % augments the state to add the subdivision to both the plural and singular
 % forms.
 %
-% \#1 is the subdivision (without the slash); \#2 is the state; \#3 is the
-% callback.
-%
 %    \begin{macrocode}
 \def\hi@fpg@subdivision#1#2#3{%
     \hi@fpg@subdivision@alterstate{#1}{#3}#2\@stop
 }
 %    \end{macrocode}
+%
 % \#1 is the subdivision, \#2 is the callback, \#3--\#5 the state
 % elements, and \#6 any trailing material from the state.
+%
 %    \begin{macrocode}
 \def\hi@fpg@subdivision@alterstate#1#2#3#4#5#6\@stop{%
     #2{%
@@ -907,35 +988,6 @@ automatically parenthesized. The following are examples:
 %    \end{macrocode}
 %
 %
-%
-% \subsubsection{Abbreviations}
-%
-% Set up table of division names.
-%
-% A macro is defined for all forms of each abbreviation. Each macro has three
-% parts: a selector, the singular form, and the plural form. If the macro is
-% simply executed, the selector will choose the singular or plural form based on
-% the macro that was called. However, the specific forms may be acquired using
-% |\hi@fpg@singular| or |\hi@fpg@plural|.
-%
-%    \begin{macrocode}
-\def\hi@abbrev#1#2#3#4{%
-    \@namedef{hi@div@#1}{\@firstoftwo{#2}{#4}}%
-    \@namedef{hi@div@#3}{\@secondoftwo{#2}{#4}}%
-    \csletcs{hi@div@\chop@space{#4}}{hi@div@#3}%
-    \csletcs{hi@div@\chop@space{#2}}{hi@div@#1}%
-}
-\input hi-divisions
-%
-% Special definitions for S and P
-%
-\def\reserved@a#1#2{%
-    \@namedef{hi@div@#1}{\@firstoftwo{#2 }{#2#2 }}%
-    \@namedef{hi@div@#1#1}{\@secondoftwo{#2 }{#2#2 }}%
-}
-\reserved@a S\textsection
-\reserved@a P\textparagraph
-%    \end{macrocode}
 %</package>
 %<*doc>
 
