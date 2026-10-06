@@ -651,6 +651,20 @@ C, \hi@namelist@insts Z\hi@namelist@and Y}
     \hi@url@insertbox{b}{\the\hi@url@count}%
 }
 
+\advance\hi@url@count1
+\hi@url@text{a(b)c}
+\AssertExpand{%
+    \csname hi@u\the\hi@url@count @text\endcsname
+}{%
+    \leavevmode
+    \hi@url@insertbox{a}{\the\hi@url@count}%
+    \hi@url@insertbox{(}{\the\hi@url@count}% )
+    \hi@url@insertbox{b}{\the\hi@url@count}%
+    \hi@url@insertbox{)}{\the\hi@url@count}%
+    \hi@uchar@break
+    \hi@url@insertbox{c}{\the\hi@url@count}%
+}
+
 \subsection{Overfull Boxes}
 
 The following should not produce overfull boxes. Also ensure that the links

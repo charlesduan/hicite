@@ -291,7 +291,7 @@ it. This behavior may be altered by the package options \opt{overrideurl} and
 % remainder of the string.
 %    \begin{macrocode}
         \@ifundefined{hi@uchar@\@backslashchar\string#1}{%
-            \hi@url@box{#2}%
+            \hi@url@box{#1}%
             \hi@url@text@next{#2}%
         }{%
             \csname hi@uchar@\@backslashchar\string#1\endcsname{#2}%
@@ -309,6 +309,13 @@ it. This behavior may be altered by the package options \opt{overrideurl} and
 % Arsenau. At this point the code no longer resembles the original beyond
 % standard TeX programming conventions, but I'd like to credit the original
 % package.
+%
+% The open parenthesis character ``('' %)
+% is not included in any of the below lists, for two reasons. First, there
+% should never be a breakpoint before or after it in a URL, so that it is
+% clearly not misread as a separate parenthetical. Second, it is the undefined
+% punctuation used for testing the pathway for undefined punctuation in
+% |\hi@url@text@chars|.
 %
 % These characters accept a breakpoint after them, so long as the next
 % characters in the URL are word characters.
@@ -786,6 +793,19 @@ are:
 }
 
 
+\advance\hi@url@count1
+\hi@url@text{a(b)c}
+\AssertExpand{%
+    \csname hi@u\the\hi@url@count @text\endcsname
+}{%
+    \leavevmode
+    \hi@url@insertbox{a}{\the\hi@url@count}%
+    \hi@url@insertbox{(}{\the\hi@url@count}% )
+    \hi@url@insertbox{b}{\the\hi@url@count}%
+    \hi@url@insertbox{)}{\the\hi@url@count}%
+    \hi@uchar@break
+    \hi@url@insertbox{c}{\the\hi@url@count}%
+}
 
 \subsection{Overfull Boxes}
 
